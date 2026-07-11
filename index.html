@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HARDWARE.SYS — Computer Architecture Module</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Barlow:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap');
+
+:root{
+  --bg: #12100C;
+  --bg-panel: #1C1810;
+  --bg-panel-2: #221C12;
+  --line: #4A3F28;
+  --gold: #D4AF37;
+  --gold-bright: #E8C868;
+  --gold-dim: #8A6F27;
+  --text: #EDE3CB;
+  --text-dim: #A69A7D;
+  --tier-easy: #7C9473;
+  --tier-medium: #C97B3D;
+  --tier-hard: #D4AF37;
+  --red: #A23B2E;
+  --green: #6B8F5C;
+}
+
+*{ box-sizing: border-box; }
+html,body{ margin:0; padding:0; }
+body{
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Barlow', sans-serif;
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 1.55;
+  background-image:
+    radial-gradient(ellipse at 50% -10%, rgba(212,175,55,0.07) 0%, transparent 55%);
+}
+.display{ font-family:'Cinzel', serif; }
+.mono{ font-family:'Oswald', sans-serif; letter-spacing:0.06em; }
+button{ font-family:'Barlow', sans-serif; cursor:pointer; }
+.hidden{ display:none !important; }
+
+/* ---------- Compass motif (signature element) ---------- */
+.compass-wrap{
+  display:flex; justify-content:center; margin-bottom:22px;
+}
+.compass{
+  width:76px; height:76px;
+  animation: spin 60s linear infinite;
+}
+@keyframes spin{ from{ transform:rotate(0deg);} to{ transform:rotate(360deg);} }
+.compass circle, .compass line, .compass path{ vector-effect: non-scaling-stroke; }
+
+/* ---------- HERO (cinematic scene) ---------- */
+.hero{
+  position:relative;
+  overflow:hidden;
+  min-height: 62vh;
+  display:flex; align-items:center; justify-content:center;
+  border-bottom: 1px solid var(--line);
+  background: #0C0A07;
+}
+.hero-scene{ position:absolute; inset:0; }
+.hero-sky{
+  position:absolute; inset:0;
+  background:
+    radial-gradient(ellipse 700px 420px at 66% 55%, rgba(255,214,140,0.16) 0%, rgba(255,214,140,0.04) 35%, transparent 65%),
+    linear-gradient(180deg, #0A0F1C 0%, #131B30 30%, #24304C 58%, #46536E 82%, #6E7A8F 100%);
+}
+.hero-signal{
+  position:absolute; left:66%; top:54%; width:10px; height:10px; border-radius:50%;
+  background: #FFE8B0;
+  box-shadow: 0 0 8px 3px rgba(255,232,176,0.9), 0 0 40px 18px rgba(255,214,140,0.35);
+}
+.hero-mist{
+  position:absolute; left:0; right:0; bottom:18%; height:38%;
+  background: linear-gradient(180deg, transparent 0%, rgba(180,195,215,0.16) 50%, rgba(180,195,215,0.05) 100%);
+}
+.hero-stars{
+  position:absolute; inset:0 0 55% 0;
+  background-image:
+    radial-gradient(1px 1px at 12% 15%, rgba(230,235,245,0.6) 50%, transparent),
+    radial-gradient(1px 1px at 28% 8%, rgba(230,235,245,0.4) 50%, transparent),
+    radial-gradient(1.5px 1.5px at 44% 20%, rgba(230,235,245,0.5) 50%, transparent),
+    radial-gradient(1px 1px at 8% 28%, rgba(230,235,245,0.4) 50%, transparent),
+    radial-gradient(1px 1px at 52% 4%, rgba(230,235,245,0.4) 50%, transparent);
+}
+.hero-ridge{
+  position:absolute; left:0; right:0; bottom:24%; height:34%;
+  background: #1A2338;
+  clip-path: polygon(0% 100%, 0% 60%, 5% 35%, 10% 55%, 16% 15%, 22% 45%, 28% 8%, 35% 40%, 41% 12%, 48% 42%, 55% 5%, 62% 38%, 69% 18%, 76% 46%, 83% 22%, 90% 50%, 96% 28%, 100% 45%, 100% 100%);
+  opacity: 0.92;
+}
+.hero-ridge-2{
+  position:absolute; left:0; right:0; bottom:14%; height:26%;
+  background: #263049;
+  clip-path: polygon(0% 100%, 0% 70%, 8% 48%, 18% 72%, 30% 42%, 40% 68%, 52% 38%, 63% 66%, 74% 44%, 85% 70%, 100% 48%, 100% 100%);
+  opacity: 0.9;
+}
+.hero-ground{
+  position:absolute; left:0; right:0; bottom:0; height:16%;
+  background: linear-gradient(180deg, #1B2438 0%, #0A0F1C 100%);
+}
+.hero-vignette{
+  position:absolute; inset:0;
+  background: radial-gradient(ellipse 62% 68% at 50% 46%, transparent 35%, rgba(3,5,10,0.72) 100%);
+}
+.hero-cave-l{
+  position:absolute; top:-8%; left:-14%; width:52%; height:130%;
+  background: #050608;
+  border-radius: 0 0 55% 40% / 0 0 60% 100%;
+  transform: rotate(-4deg);
+}
+.hero-cave-r{
+  position:absolute; top:-8%; right:-14%; width:40%; height:120%;
+  background: #050608;
+  border-radius: 0 0 40% 55% / 0 0 100% 55%;
+  transform: rotate(4deg);
+}
+.hero-vines{
+  position:absolute; top:0; left:0; right:0; height:22%; pointer-events:none;
+}
+.hero-grain{
+  position:absolute; inset:0; opacity:0.05; mix-blend-mode:overlay; pointer-events:none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+.letterbox{ position:absolute; left:0; right:0; height:7%; background:#000; z-index:3; }
+.letterbox.top{ top:0; }
+.letterbox.bottom{ bottom:0; }
+.scroll-cue{
+  position:absolute; bottom: 8%; left:50%; transform: translateX(-50%);
+  z-index:4; color: var(--gold); font-size:22px;
+  animation: bounce 1.8s ease-in-out infinite;
+  opacity:0.85;
+}
+@keyframes bounce{
+  0%,100%{ transform: translate(-50%, 0); }
+  50%{ transform: translate(-50%, 8px); }
+}
+
+.hero-inner{
+  position:relative; z-index:2;
+  max-width: 620px; margin:0 auto; text-align:center;
+  padding: 40px 32px;
+  background: rgba(8,10,16,0.42);
+  backdrop-filter: blur(2px);
+  border-top: 1px solid rgba(212,175,55,0.35);
+  border-bottom: 1px solid rgba(212,175,55,0.35);
+}
+.eyebrow{
+  font-family:'Oswald', sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.22em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.eyebrow::before{ content:"◆ "; }
+.eyebrow::after{ content:" ◆"; }
+h1.title{
+  font-family:'Cinzel', serif;
+  font-weight: 700;
+  font-size: clamp(32px, 5.4vw, 56px);
+  line-height: 1.2;
+  margin: 0 0 18px;
+  color: var(--text);
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 18px rgba(0,0,0,0.6);
+}
+h1.title span{ color: var(--gold); }
+.hero p.lead{
+  font-size: 19px;
+  color: var(--text-dim);
+  max-width: 54ch;
+  margin: 0 auto 26px;
+  font-weight:500;
+}
+.legend{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+.legend .chip{
+  font-family:'Oswald', sans-serif;
+  font-size: 12px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  color: var(--text-dim);
+  letter-spacing:0.06em;
+  text-transform: uppercase;
+}
+.legend .chip.tier-comun{ border-color: var(--tier-easy); color: var(--tier-easy); }
+.legend .chip.tier-poco{ border-color: var(--tier-medium); color: var(--tier-medium); }
+.legend .chip.tier-raro{ border-color: var(--tier-hard); color: var(--tier-hard); }
+
+/* ---------- HOME GRID ---------- */
+.intro{ padding: 40px 7vw 4px; max-width: 900px; margin:0 auto; text-align:center; }
+.intro p{ color: var(--text-dim); font-size:18px; }
+
+.grid{
+  padding: 30px 7vw 60px;
+  max-width: 1180px;
+  margin: 0 auto;
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+.card-border{
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  padding: 0;
+  transition: border-color 0.2s ease;
+  position:relative;
+}
+.card-border:hover{ border-color: var(--gold-dim); }
+.card-border::before, .card-border::after{
+  content:""; position:absolute; width:14px; height:14px; pointer-events:none;
+}
+.card-border::before{ top:-1px; left:-1px; border-top:2px solid var(--gold); border-left:2px solid var(--gold); }
+.card-border::after{ bottom:-1px; right:-1px; border-bottom:2px solid var(--gold); border-right:2px solid var(--gold); }
+.card{
+  background: transparent;
+  padding: 22px 22px 20px;
+  height:100%;
+  display:flex; flex-direction:column;
+}
+.card-head{ display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:8px; gap:10px; }
+.module-tag{
+  font-family:'Oswald', sans-serif;
+  font-size: 12px; color: var(--gold-dim); letter-spacing:0.1em; text-transform:uppercase;
+}
+.tier{
+  font-family:'Oswald', sans-serif;
+  font-size: 11px;
+  padding: 4px 9px;
+  letter-spacing:0.05em;
+  white-space:nowrap;
+  font-weight:600;
+  text-transform: uppercase;
+}
+.tier.comun{ background: rgba(124,148,115,0.14); color: var(--tier-easy); border:1px solid var(--tier-easy); }
+.tier.poco{ background: rgba(201,123,61,0.14); color: var(--tier-medium); border:1px solid var(--tier-medium); }
+.tier.raro{ background: rgba(212,175,55,0.14); color: var(--tier-hard); border:1px solid var(--tier-hard); }
+
+.card h3{ margin: 2px 0 8px; font-size: 22px; font-weight:700; color: var(--text); font-family:'Cinzel', serif; }
+.card p.desc{ font-size:16px; color: var(--text-dim); margin:0 0 14px; flex-grow:1; }
+.meta-row{
+  display:flex; gap:16px;
+  font-family:'Oswald', sans-serif;
+  font-size: 13px; color: var(--text-dim);
+  padding: 10px 0; margin-bottom:14px;
+  border-top: 1px solid var(--line);
+  text-transform: uppercase; letter-spacing:0.04em;
+}
+.btn{
+  font-weight:600; font-size:16px; letter-spacing:0.04em; text-transform:uppercase;
+  border: 1px solid var(--gold);
+  background: transparent; color: var(--gold);
+  padding: 11px 16px;
+  font-family: 'Oswald', sans-serif;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.btn:hover{ background: var(--gold); color: #12100C; }
+.btn-block{ width:100%; text-align:center; }
+.btn.secondary{ border-color: var(--line); color: var(--text-dim); }
+.btn.secondary:hover{ background: var(--line); color: var(--text); }
+
+/* ---------- GAME VIEW SHELL ---------- */
+.view{ padding: 34px 7vw 70px; max-width: 760px; margin:0 auto; }
+.view-top{ display:flex; align-items:center; gap:16px; margin-bottom: 6px; flex-wrap:wrap; }
+.view-top h2{ font-size:24px; margin:0; color:var(--text); font-weight:700; font-family:'Cinzel', serif; }
+.view-instructions{ color: var(--text-dim); font-size:18px; margin: 10px 0 26px; max-width: 62ch; }
+
+.panel{
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  padding: 28px;
+  position: relative;
+}
+.panel::before, .panel::after{
+  content:""; position:absolute; width:16px; height:16px; pointer-events:none;
+}
+.panel::before{ top:-1px; left:-1px; border-top:2px solid var(--gold); border-left:2px solid var(--gold); }
+.panel::after{ bottom:-1px; right:-1px; border-bottom:2px solid var(--gold); border-right:2px solid var(--gold); }
+
+/* feedback flash */
+@keyframes flashGood{ 0%{ box-shadow: inset 0 0 0 2px var(--green);} 100%{ box-shadow: inset 0 0 0 2px transparent;} }
+@keyframes flashBad{ 0%{ box-shadow: inset 0 0 0 2px var(--red);} 100%{ box-shadow: inset 0 0 0 2px transparent;} }
+.flash-good{ animation: flashGood 0.6s ease; }
+.flash-bad{ animation: flashBad 0.6s ease; }
+
+/* ---------- shared game bits ---------- */
+.progress-line{
+  font-family:'Oswald', sans-serif; font-size:14px; color: var(--text-dim);
+  display:flex; justify-content:space-between; margin-bottom:14px;
+  text-transform: uppercase; letter-spacing:0.03em;
+}
+.timebar-outer{ height:6px; background: var(--bg-panel-2); border:1px solid var(--line); margin-bottom:22px; }
+.timebar-inner{ height:100%; background: var(--gold); width:100%; }
+
+.big-word{
+  text-align:center; font-size: 32px; font-weight:700; color: var(--text);
+  padding: 30px 10px; margin-bottom: 22px;
+  background: var(--bg-panel-2); border:1px solid var(--line);
+  font-family:'Cinzel', serif;
+}
+.two-btn-row{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.two-btn-row .btn{ padding: 16px 10px; font-size:18px; }
+
+.end-screen{ text-align:center; padding: 20px 0; }
+.end-score{ font-family:'Cinzel', serif; font-size:44px; color: var(--gold); }
+.end-sub{ color: var(--text-dim); font-size:16px; margin: 6px 0 22px; font-family:'Oswald', sans-serif; text-transform:uppercase; letter-spacing:0.05em; }
+
+/* ---------- Timeline game ---------- */
+.tl-list{ list-style:none; padding:0; margin:0 0 20px; }
+.tl-item{
+  display:flex; align-items:center; gap:12px;
+  background: var(--bg-panel-2); border:1px solid var(--line);
+  padding: 12px 14px; margin-bottom:8px;
+}
+.tl-item .tl-order{ font-family:'Oswald', sans-serif; color: var(--gold); font-size:15px; width:24px; }
+.tl-item .tl-label{ flex-grow:1; font-size:18px; }
+.tl-item .tl-year{ font-family:'Oswald', sans-serif; font-size:13px; color: var(--text-dim); }
+.tl-arrows{ display:flex; flex-direction:column; gap:3px; }
+.tl-arrows button{
+  background:none; border:1px solid var(--line); color: var(--text-dim);
+  width:26px; height:22px; font-size:12px; line-height:1;
+}
+.tl-arrows button:hover{ border-color: var(--gold); color: var(--gold); }
+.tl-item.correct{ border-color: var(--green); }
+.tl-item.wrong{ border-color: var(--red); }
+
+/* ---------- Build-your-pc game ---------- */
+.build-wrap{ display:grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width:620px){ .build-wrap{ grid-template-columns: 1fr; } }
+.slots{ display:flex; flex-direction:column; gap:10px; }
+.slot{
+  border: 1px dashed var(--line);
+  background: var(--bg-panel-2);
+  padding: 14px; min-height: 56px;
+  display:flex; flex-direction:column; justify-content:center;
+}
+.slot .slot-label{ font-family:'Oswald', sans-serif; font-size:12px; color: var(--text-dim); text-transform:uppercase; letter-spacing:0.05em; }
+.slot .slot-filled{ font-size:17px; color: var(--green); margin-top:4px; }
+.slot.active{ border-color: var(--gold); }
+.parts-bin{ display:flex; flex-direction:column; gap:10px; }
+.part-btn{
+  text-align:left; padding: 12px 14px;
+  background: var(--bg-panel-2); border:1px solid var(--line); color: var(--text);
+  font-size:17px; font-weight:600;
+}
+.part-btn:hover{ border-color: var(--gold); }
+.part-btn.selected{ border-color: var(--gold); color: var(--gold); }
+.part-btn:disabled{ opacity:0.35; pointer-events:none; }
+.part-desc{ font-size:16px; color: var(--text-dim); margin-top:12px; min-height: 34px; }
+
+/* ---------- Binary game ---------- */
+.bit-row{ display:flex; justify-content:center; gap:10px; margin: 10px 0 22px; }
+.bit{
+  width: 56px; height:66px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  background: var(--bg-panel-2); border:1px solid var(--line);
+  font-family:'Oswald', sans-serif;
+}
+.bit .place{ font-size:11px; color: var(--text-dim); margin-bottom:6px; }
+.bit .value{ font-size:22px; font-weight:700; color: var(--text-dim); }
+.bit.on{ border-color: var(--gold); }
+.bit.on .value{ color: var(--gold); }
+.bit-toggle{ width:100%; height:100%; background:none; border:none; color:inherit; }
+.target-num{
+  text-align:center; font-family:'Cinzel', serif; font-size:46px; color: var(--text);
+  margin-bottom: 6px;
+}
+.target-label{ text-align:center; font-family:'Oswald', sans-serif; font-size:12px; color: var(--text-dim); margin-bottom:18px; letter-spacing:0.12em; text-transform:uppercase; }
+
+/* ---------- Memory game ---------- */
+.mem-grid{ display:grid; grid-template-columns: repeat(4, 1fr); gap:10px; margin-bottom:18px; }
+@media (max-width:520px){ .mem-grid{ grid-template-columns: repeat(2, 1fr); } }
+.mem-card{
+  aspect-ratio: 1 / 0.9;
+  background: var(--bg-panel-2); border:1px solid var(--line);
+  display:flex; align-items:center; justify-content:center; text-align:center;
+  font-size:15px; padding:8px; font-weight:600;
+}
+.mem-card.face-down{ color: var(--gold); font-family:'Cinzel', serif; font-size:20px; }
+.mem-card.matched{ border-color: var(--green); color: var(--green); opacity:0.6; }
+.mem-card.revealed{ border-color: var(--gold); }
+
+/* ---------- Quiz game ---------- */
+.quiz-feedback{ font-size:17px; color: var(--text-dim); margin-top:14px; min-height: 40px; }
+
+footer{
+  padding: 26px 7vw 44px;
+  border-top: 1px solid var(--line);
+  font-family:'Oswald', sans-serif;
+  font-size: 12px;
+  color: var(--text-dim);
+  letter-spacing: 0.08em;
+  text-align:center;
+  text-transform: uppercase;
+}
+</style>
+
+</head>
+<body>
+
+<button id="music-toggle" class="btn secondary" style="position:fixed; top:16px; right:16px; z-index:50; font-size:13px; padding:8px 12px;" onclick="toggleMusic()">🔈 Music</button>
+
+<div class="hero">
+  <div class="letterbox top"></div>
+  <div class="hero-scene">
+    <div class="hero-sky"></div>
+    <div class="hero-stars"></div>
+    <div class="hero-signal"></div>
+    <div class="hero-ridge-2"></div>
+    <div class="hero-ridge"></div>
+    <div class="hero-mist"></div>
+    <div class="hero-ground"></div>
+    <div class="hero-cave-l"></div>
+    <div class="hero-cave-r"></div>
+    <svg class="hero-vines" viewBox="0 0 600 140" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="#0A0F0A" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.85">
+        <path d="M90,0 C88,30 100,55 92,90 C86,112 96,125 90,138"/>
+        <path d="M150,0 C155,25 140,60 150,85"/>
+        <path d="M430,0 C428,35 445,60 435,95 C430,115 442,128 436,140"/>
+        <path d="M480,0 C482,28 468,58 480,80"/>
+      </g>
+    </svg>
+    <div class="hero-vignette"></div>
+    <div class="hero-grain"></div>
+  </div>
+  <div class="hero-inner">
+    <div class="compass-wrap">
+      <svg class="compass" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#D4AF37" stroke-width="1.5">
+        <circle cx="50" cy="50" r="46"/>
+        <circle cx="50" cy="50" r="38"/>
+        <line x1="50" y1="4" x2="50" y2="14"/>
+        <line x1="50" y1="86" x2="50" y2="96"/>
+        <line x1="4" y1="50" x2="14" y2="50"/>
+        <line x1="86" y1="50" x2="96" y2="50"/>
+        <path d="M50 18 L56 50 L50 82 L44 50 Z" fill="#D4AF37" stroke="none"/>
+      </svg>
+    </div>
+    <div class="eyebrow">NOVA-7 case file · technical rescue</div>
+    <h1 class="title">Lost<br><span>signal.</span></h1>
+    <p class="lead">At 3:14 in the morning, the school server went dark. The last thing that came through was a cut-off message from NOVA, the AI that runs everything. Now it's their turn to go in and find her.</p>
+    <div class="legend">
+      <span class="chip tier-comun">Known route</span>
+      <span class="chip tier-poco">Rough terrain</span>
+      <span class="chip tier-raro">Unexplored</span>
+    </div>
+  </div>
+  <div class="scroll-cue">▼</div>
+  <div class="letterbox bottom"></div>
+</div>
+
+<!-- ============ BRIEFING (initial case file screen) ============ -->
+<section class="view" id="view-briefing">
+  <div class="panel">
+    <div class="module-tag mono">recovered transmission · fragment 1 of 1</div>
+    <div class="big-word" style="font-size:20px; text-align:left; font-family:'Oswald',sans-serif; letter-spacing:0.02em;">
+      "...I can't keep the system running much longer... someone shut down... wait, this wasn't a virus, this was—"<br><br>[SIGNAL LOST]
+    </div>
+    <p style="font-size:18px; color:var(--text-dim); margin-bottom:24px;">
+      That's all that was recorded. NOVA is still in there somewhere, between the motherboard and the memory, and no one else at school knows how to go in and find her.<br><br>
+      That's why we recruited you: the new <b style="color:var(--gold)">Technical Rescue Team</b>. You'll travel through the machine from the inside, chapter by chapter, until you piece together what happened that night. Each chapter reveals one part of the case. At the end, you'll have to put together the full answer.
+    </p>
+    <button class="btn btn-block" onclick="beginMission()">Accept the mission →</button>
+  </div>
+</section>
+
+<div class="intro hidden">
+  <p id="progress-readout" class="mono">CASE FILES RECOVERED: 0 / 7</p>
+  <p style="margin-top:6px;">Choose a chapter. Each one rebuilds a different piece of what happened to NOVA. <button class="btn secondary" style="font-size:13px; padding:6px 10px; margin-left:6px;" onclick="showBriefing()">Reread the case file</button></p>
+</div>
+
+<div class="grid hidden" id="home-grid">
+
+  <div class="card-border">
+    <div class="card">
+      <div class="card-head">
+        <span class="module-tag">CHAPTER 01</span>
+        <span class="tier comun">Known route</span>
+      </div>
+      <h3>Traces in time</h3>
+      <p class="desc">Before looking for NOVA, you need to understand where she comes from. Rebuild the history of computers, from the abacus to the first smartphone. <span id="badge-timeline" class="hidden" style="color:var(--green);">✓ Recovered</span></p>
+      <div class="meta-row"><span>1 player</span><span>~5 min</span></div>
+      <button class="btn btn-block" onclick="startGame('timeline')">Enter the chapter →</button>
+    </div>
+  </div>
+
+  <div class="card-border">
+    <div class="card">
+      <div class="card-head">
+        <span class="module-tag">CHAPTER 02</span>
+        <span class="tier comun">Known route</span>
+      </div>
+      <h3>The matter scanner</h3>
+      <p class="desc">A scanner detected objects floating near the core. Sort them before they're lost: are they something physical, or a program? <span id="badge-classifyHW" class="hidden" style="color:var(--green);">✓ Recovered</span></p>
+      <div class="meta-row"><span>1 player</span><span>~4 min</span></div>
+      <button class="btn btn-block" onclick="startGame('classifyHW')">Enter the chapter →</button>
+    </div>
+  </div>
+
+  <div class="card-border">
+    <div class="card">
+      <div class="card-head">
+        <span class="module-tag">CHAPTER 03</span>
+        <span class="tier comun">Known route</span>
+      </div>
+      <h3>Input and output gates</h3>
+      <p class="desc">Everything that goes in and out of NOVA passes through here. Identify each device before the gate closes. <span id="badge-classifyIO" class="hidden" style="color:var(--green);">✓ Recovered</span></p>
+      <div class="meta-row"><span>1 player</span><span>~4 min</span></div>
+      <button class="btn btn-block" onclick="startGame('classifyIO')">Enter the chapter →</button>
+    </div>
+  </div>
+
+  <div class="card-border">
+    <div class="card">
+      <div class="card-head">
+        <span class="module-tag">CHAPTER 04</span>
+        <span class="tier poco">Rough terrain</span>
+      </div>
+      <h3>Rebuild the body</h3>
+      <p class="desc">NOVA's parts were found scattered. Put her body back together: motherboard, CPU, RAM and storage. <span id="badge-build" class="hidden" style="color:var(--green);">✓ Recovered</span></p>
+      <div class="meta-row"><span>1 player</span><span>~6 min</span></div>
+      <button class="btn btn-block" onclick="startGame('build')">Enter the chapter →</button>
+    </div>
+  </div>
+
+  <div class="card-border">
+    <div class="card">
+      <div class="card-head">
+        <span class="module-tag">CHAPTER 05</span>
+        <span class="tier raro">Unexplored</span>
+      </div>
+      <h3>The last message</h3>
+      <p class="desc">NOVA's cut-off message was saved in binary code. Decode it before the signal is lost for good. <span id="badge-binary" class="hidden" style="color:var(--green);">✓ Recovered</span></p>
+      <div class="meta-row"><span>1 player</span><span>~6 min</span></div>
+      <button class="btn btn-block" onclick="startGame('binary')">Enter the chapter →</button>
+    </div>
+  </div>
+
+  <div class="card-border">
+    <div class="card">
+      <div class="card-head">
+        <span class="module-tag">CHAPTER 06</span>
+        <span class="tier comun">Known route</span>
+      </div>
+      <h3>The backup vault</h3>
+      <p class="desc">Somewhere in memory there are backup copies of NOVA. Find the matching pairs to recover them. <span id="badge-memory" class="hidden" style="color:var(--green);">✓ Recovered</span></p>
+      <div class="meta-row"><span>1 player</span><span>~5 min</span></div>
+      <button class="btn btn-block" onclick="startGame('memory')">Enter the chapter →</button>
+    </div>
+  </div>
+
+  <div class="card-border">
+    <div class="card">
+      <div class="card-head">
+        <span class="module-tag">CHAPTER 07</span>
+        <span class="tier poco">Rough terrain</span>
+      </div>
+      <h3>Lightning round interrogation</h3>
+      <p class="desc">One last step before the final report: separate rumor from fact about how an operating system really works. <span id="badge-quiz" class="hidden" style="color:var(--green);">✓ Recovered</span></p>
+      <div class="meta-row"><span>1 player</span><span>~4 min</span></div>
+      <button class="btn btn-block" onclick="startGame('quiz')">Enter the chapter →</button>
+    </div>
+  </div>
+
+  <div class="card-border hidden" id="final-card" style="border-color: var(--gold);">
+    <div class="card">
+      <div class="card-head">
+        <span class="module-tag" style="color:var(--gold);">FINAL REPORT</span>
+        <span class="tier raro">Unlocked</span>
+      </div>
+      <h3>What happened to NOVA?</h3>
+      <p class="desc">You recovered all seven case files. Time to piece together the full answer and close the case.</p>
+      <button class="btn btn-block" onclick="showFinal()">View the final report →</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ================= GAME VIEWS ================= -->
+
+<!-- 01 TIMELINE -->
+<section class="view hidden" id="view-timeline">
+  <div class="view-top">
+    <button class="btn secondary" onclick="goHome()">← Back</button>
+    <h2>Chapter 01 · Traces in time</h2>
+  </div>
+  <p class="view-instructions">Use the arrows to sort the milestones from oldest to newest. When you're ready, check your answer.</p>
+  <div class="panel">
+    <ul class="tl-list" id="tl-list"></ul>
+    <button class="btn btn-block" id="tl-check-btn">Check order</button>
+  </div>
+</section>
+
+<!-- 02 CLASSIFY HW/SW -->
+<section class="view hidden" id="view-classifyHW">
+  <div class="view-top">
+    <button class="btn secondary" onclick="goHome()">← Back</button>
+    <h2>Chapter 02 · The matter scanner</h2>
+  </div>
+  <p class="view-instructions">Pick the right category before the timer runs out.</p>
+  <div class="panel game-area" id="area-classifyHW"></div>
+</section>
+
+<!-- 03 CLASSIFY IO -->
+<section class="view hidden" id="view-classifyIO">
+  <div class="view-top">
+    <button class="btn secondary" onclick="goHome()">← Back</button>
+    <h2>Chapter 03 · Input and output gates</h2>
+  </div>
+  <p class="view-instructions">Does the device receive information or send it out? Choose fast.</p>
+  <div class="panel game-area" id="area-classifyIO"></div>
+</section>
+
+<!-- 04 BUILD -->
+<section class="view hidden" id="view-build">
+  <div class="view-top">
+    <button class="btn secondary" onclick="goHome()">← Back</button>
+    <h2>Chapter 04 · Rebuild the body</h2>
+  </div>
+  <p class="view-instructions">Pick a component from the list, then tap the slot where you think it goes.</p>
+  <div class="panel">
+    <div class="build-wrap">
+      <div class="slots" id="build-slots"></div>
+      <div class="parts-bin">
+        <div id="build-parts"></div>
+        <div class="part-desc" id="build-desc">Pick a component to see what it does.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 BINARY -->
+<section class="view hidden" id="view-binary">
+  <div class="view-top">
+    <button class="btn secondary" onclick="goHome()">← Back</button>
+    <h2>Chapter 05 · The last message</h2>
+  </div>
+  <p class="view-instructions">Toggle the bits needed to form the decimal number shown above.</p>
+  <div class="panel game-area" id="area-binary"></div>
+</section>
+
+<!-- 06 MEMORY -->
+<section class="view hidden" id="view-memory">
+  <div class="view-top">
+    <button class="btn secondary" onclick="goHome()">← Back</button>
+    <h2>Chapter 06 · The backup vault</h2>
+  </div>
+  <p class="view-instructions">Find the matching pairs between each device and its use.</p>
+  <div class="panel game-area" id="area-memory"></div>
+</section>
+
+<!-- 07 QUIZ -->
+<section class="view hidden" id="view-quiz">
+  <div class="view-top">
+    <button class="btn secondary" onclick="goHome()">← Back</button>
+    <h2>Chapter 07 · Lightning round interrogation</h2>
+  </div>
+  <p class="view-instructions">Answer before time runs out. Each answer comes with an explanation.</p>
+  <div class="panel game-area" id="area-quiz"></div>
+</section>
+
+<!-- FINAL REPORT -->
+<section class="view hidden" id="view-final">
+  <div class="view-top">
+    <button class="btn secondary" onclick="goHome()">← Back</button>
+    <h2>Final report</h2>
+  </div>
+  <div class="panel">
+    <div class="module-tag mono" style="color:var(--gold);">case closed</div>
+    <p style="font-size:19px; margin: 14px 0 18px;">
+      With all seven pieces together, the team reaches the truth: <b style="color:var(--gold)">NOVA was never under attack.</b>
+    </p>
+    <p style="font-size:18px; color:var(--text-dim); margin-bottom:16px;">
+      What happened that night was much simpler: a badly written program kept asking for more and more RAM and never let any of it go. Bit by bit it took up all the free space until there was nothing left for NOVA to keep running. It wasn't a virus or an outside attack: it was the machine itself, running out of memory to think with.
+    </p>
+    <p style="font-size:18px; color:var(--text-dim); margin-bottom:26px;">
+      That's why every chapter mattered: understanding what hardware and software are, how information goes in and out, how a computer is put together inside, how everything translates into zeros and ones, and where memory gets stored — all of that was necessary to finally recognize what had really gone wrong.
+    </p>
+    <div style="border-top:1px solid var(--line); padding-top:24px;">
+      <p class="mono" style="font-size:14px; color:var(--gold); margin-bottom:10px;">register the rescue team</p>
+      <input id="team-name-input" type="text" placeholder="Team name"
+        style="width:100%; padding:12px 14px; background:var(--bg-panel-2); border:1px solid var(--line); color:var(--text); font-family:'Barlow',sans-serif; font-size:17px; margin-bottom:14px;">
+      <button class="btn btn-block" onclick="generateCertificate()">Generate ID badge →</button>
+    </div>
+
+    <div id="cert-block" class="hidden" style="margin-top:28px; border:1px solid var(--gold); padding:28px; text-align:center;">
+      <div class="mono" style="color:var(--gold); font-size:13px; letter-spacing:0.15em;">NOVA-7 CASE FILE · OFFICIAL ID BADGE</div>
+      <div style="font-family:'Cinzel',serif; font-size:26px; margin:16px 0 6px;">Technical Rescue Team</div>
+      <div id="cert-team-name" style="font-family:'Cinzel',serif; font-size:22px; color:var(--gold); margin-bottom:14px;"></div>
+      <p style="font-size:16px; color:var(--text-dim);">Completed all 7 chapters of the "Lost Signal" case and found out what happened to NOVA.</p>
+      <button class="btn" style="margin-top:16px;" onclick="printCertificate()">Print ID badge</button>
+    </div>
+  </div>
+</section>
+
+
+
+<script>
+/* ============ STORY PROGRESS ============ */
+const CHAPTERS = ['timeline','classifyHW','classifyIO','build','binary','memory','quiz'];
+const completed = new Set();
+
+function markComplete(id){
+  if(!id || completed.has(id)) return;
+  completed.add(id);
+  updateProgressUI();
+}
+
+function updateProgressUI(){
+  const bar = document.getElementById('progress-readout');
+  if(bar) bar.textContent = `CASE FILES RECOVERED: ${completed.size} / ${CHAPTERS.length}`;
+  CHAPTERS.forEach(id=>{
+    const badge = document.getElementById('badge-'+id);
+    if(badge) badge.classList.toggle('hidden', !completed.has(id));
+  });
+  const finalCard = document.getElementById('final-card');
+  if(finalCard) finalCard.classList.toggle('hidden', completed.size < CHAPTERS.length);
+}
+
+/* ============ NAV ============ */
+function goHome(){
+  document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));
+  document.getElementById('home-grid').classList.remove('hidden');
+  document.querySelector('.intro').classList.remove('hidden');
+  updateProgressUI();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function showView(id){
+  document.getElementById('home-grid').classList.add('hidden');
+  document.querySelector('.intro').classList.add('hidden');
+  document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));
+  document.getElementById('view-'+id).classList.remove('hidden');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function startGame(id){
+  showView(id);
+  if(id==='timeline') timelineGame.start();
+  if(id==='classifyHW') classifyHW.start();
+  if(id==='classifyIO') classifyIO.start();
+  if(id==='build') buildGame.start();
+  if(id==='binary') binaryGame.start();
+  if(id==='memory') memoryGame.start();
+  if(id==='quiz') quizGame.start();
+}
+function beginMission(){
+  document.getElementById('view-briefing').classList.add('hidden');
+  document.getElementById('home-grid').classList.remove('hidden');
+  document.querySelector('.intro').classList.remove('hidden');
+  updateProgressUI();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function showBriefing(){
+  document.getElementById('home-grid').classList.add('hidden');
+  document.querySelector('.intro').classList.add('hidden');
+  document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));
+  document.getElementById('view-briefing').classList.remove('hidden');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function showFinal(){
+  showView('final');
+}
+function generateCertificate(){
+  const name = document.getElementById('team-name-input').value.trim() || 'Unnamed team';
+  document.getElementById('cert-team-name').textContent = name;
+  document.getElementById('cert-block').classList.remove('hidden');
+}
+function printCertificate(){
+  window.print();
+}
+
+/* ============ AMBIENT MUSIC (synthesized, no audio files) ============ */
+let audioCtx = null;
+let musicPlaying = false;
+let musicNodes = null;
+
+function toggleMusic(){
+  if(!audioCtx){
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+  if(musicPlaying) stopMusic(); else startMusic();
+}
+
+function startMusic(){
+  const masterGain = audioCtx.createGain();
+  masterGain.gain.value = 0;
+  masterGain.connect(audioCtx.destination);
+  masterGain.gain.linearRampToValueAtTime(0.14, audioCtx.currentTime + 2.5);
+
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = 700;
+  filter.connect(masterGain);
+
+  const droneFreqs = [55, 82.41]; // low drone, A1 + E2
+  const oscs = droneFreqs.map(f=>{
+    const o = audioCtx.createOscillator();
+    o.type = 'sine';
+    o.frequency.value = f;
+    const g = audioCtx.createGain();
+    g.gain.value = 0.45;
+    o.connect(g); g.connect(filter);
+    o.start();
+    return o;
+  });
+
+  const lfo = audioCtx.createOscillator();
+  lfo.frequency.value = 0.045;
+  const lfoGain = audioCtx.createGain();
+  lfoGain.gain.value = 260;
+  lfo.connect(lfoGain); lfoGain.connect(filter.frequency);
+  lfo.start();
+
+  musicNodes = { masterGain, filter, oscs, lfo, pluckTimeout:null };
+
+  const scale = [220.00, 261.63, 293.66, 329.63, 392.00]; // loose notes, mysterious mood
+  function pluck(){
+    if(!musicNodes) return;
+    const freq = scale[Math.floor(Math.random()*scale.length)];
+    const o = audioCtx.createOscillator();
+    o.type = 'triangle';
+    o.frequency.value = freq;
+    const g = audioCtx.createGain();
+    g.gain.value = 0;
+    o.connect(g); g.connect(masterGain);
+    const t = audioCtx.currentTime;
+    g.gain.linearRampToValueAtTime(0.16, t + 0.06);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 2.6);
+    o.start(t); o.stop(t + 2.7);
+    musicNodes.pluckTimeout = setTimeout(pluck, 3000 + Math.random()*4000);
+  }
+  musicNodes.pluckTimeout = setTimeout(pluck, 1500);
+
+  musicPlaying = true;
+  updateMusicBtn();
+}
+
+function stopMusic(){
+  if(!musicNodes) return;
+  const t = audioCtx.currentTime;
+  musicNodes.masterGain.gain.linearRampToValueAtTime(0, t + 1);
+  clearTimeout(musicNodes.pluckTimeout);
+  const nodesToStop = musicNodes;
+  setTimeout(()=>{
+    nodesToStop.oscs.forEach(o=>{ try{ o.stop(); }catch(e){} });
+    try{ nodesToStop.lfo.stop(); }catch(e){}
+  }, 1100);
+  musicNodes = null;
+  musicPlaying = false;
+  updateMusicBtn();
+}
+
+function updateMusicBtn(){
+  const btn = document.getElementById('music-toggle');
+  if(btn) btn.textContent = musicPlaying ? '🔊 Music' : '🔈 Music';
+}
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+
+/* ============ 01 TIMELINE ============ */
+const timelineGame = (function(){
+  const DATA = [
+    {id:'abaco', label:'Abacus', year:'~2000 BC'},
+    {id:'perforadas', label:'Punch cards', year:'1801'},
+    {id:'eniac', label:'ENIAC, the first electronic computer', year:'1945'},
+    {id:'microprocesador', label:'First microprocessor', year:'1971'},
+    {id:'pc', label:'First personal computer', year:'1981'},
+    {id:'smartphone', label:'First smartphone', year:'2007'}
+  ];
+  let order = [];
+  const list = document.getElementById('tl-list');
+  const checkBtn = document.getElementById('tl-check-btn');
+
+  function start(){
+    order = shuffle(DATA);
+    checkBtn.textContent = 'Check order';
+    checkBtn.onclick = check;
+    render();
+  }
+  function render(){
+    list.innerHTML = '';
+    order.forEach((item, i)=>{
+      const li = document.createElement('li');
+      li.className = 'tl-item';
+      li.innerHTML = `
+        <span class="tl-order mono">${i+1}</span>
+        <span class="tl-label">${item.label}</span>
+        <span class="tl-year">${item.year}</span>
+        <span class="tl-arrows">
+          <button data-dir="up" data-i="${i}">▲</button>
+          <button data-dir="down" data-i="${i}">▼</button>
+        </span>
+      `;
+      list.appendChild(li);
+    });
+    list.querySelectorAll('button').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        const i = parseInt(b.dataset.i, 10);
+        const dir = b.dataset.dir;
+        const j = dir === 'up' ? i-1 : i+1;
+        if(j<0 || j>=order.length) return;
+        [order[i], order[j]] = [order[j], order[i]];
+        render();
+      });
+    });
+  }
+  function check(){
+    let correctCount = 0;
+    const items = list.querySelectorAll('.tl-item');
+    order.forEach((item, i)=>{
+      const correctIndex = DATA.findIndex(d=>d.id===item.id);
+      const isCorrect = correctIndex === i;
+      if(isCorrect) correctCount++;
+      items[i].classList.remove('correct','wrong');
+      items[i].classList.add(isCorrect ? 'correct' : 'wrong');
+    });
+    checkBtn.textContent = `${correctCount} / ${DATA.length} correct · Retry`;
+    checkBtn.onclick = start;
+    if(correctCount >= Math.ceil(DATA.length/2)) markComplete('timeline');
+  }
+  return { start };
+})();
+
+/* ============ Classify engine (used for 02 y 03) ============ */
+function makeClassifyGame(areaId, items, catA, catB, chapterId){
+  const area = document.getElementById(areaId);
+  const TIME_LIMIT = 5000;
+  let queue, idx, score, streak, best, timer, timeLeft;
+
+  function start(){
+    queue = shuffle(items);
+    idx = 0; score = 0; streak = 0; best = 0;
+    next();
+  }
+  function next(){
+    clearInterval(timer);
+    if(idx >= queue.length){ renderEnd(); return; }
+    const item = queue[idx];
+    timeLeft = TIME_LIMIT;
+    render(item);
+    timer = setInterval(()=>{
+      timeLeft -= 100;
+      updateBar();
+      if(timeLeft <= 0){ clearInterval(timer); answer(null, item); }
+    }, 100);
+  }
+  function render(item){
+    area.innerHTML = `
+      <div class="progress-line mono"><span>${idx+1} / ${queue.length}</span><span>SCORE: ${score} · STREAK: ${streak}</span></div>
+      <div class="timebar-outer"><div class="timebar-inner" id="${areaId}-bar" style="width:100%"></div></div>
+      <div class="big-word">${item.icon ? `<div style="font-size:52px; margin-bottom:8px; line-height:1;">${item.icon}</div>` : ''}${item.text}</div>
+      <div class="two-btn-row">
+        <button class="btn" data-cat="A">${catA.label}</button>
+        <button class="btn" data-cat="B">${catB.label}</button>
+      </div>
+    `;
+    area.querySelectorAll('button[data-cat]').forEach(b=>{
+      b.addEventListener('click', ()=> answer(b.dataset.cat, item));
+    });
+  }
+  function updateBar(){
+    const bar = document.getElementById(areaId+'-bar');
+    if(bar) bar.style.width = Math.max(0, (timeLeft/TIME_LIMIT*100)) + '%';
+  }
+  function answer(chosen, item){
+    clearInterval(timer);
+    const correct = chosen === item.cat;
+    if(correct){ score++; streak++; best = Math.max(best, streak); } else { streak = 0; }
+    area.classList.remove('flash-good','flash-bad');
+    void area.offsetWidth;
+    area.classList.add(correct ? 'flash-good' : 'flash-bad');
+    idx++;
+    setTimeout(next, 600);
+  }
+  function renderEnd(){
+    markComplete(chapterId);
+    area.innerHTML = `
+      <div class="end-screen">
+        <div class="end-score mono">${score} / ${queue.length}</div>
+        <div class="end-sub">BEST STREAK: ${best}</div>
+        <button class="btn btn-block" id="${areaId}-retry">Play again</button>
+      </div>
+    `;
+    document.getElementById(areaId+'-retry').addEventListener('click', start);
+  }
+  return { start };
+}
+
+const HW_SW_ITEMS = [
+  {text:'Mouse', cat:'A'}, {text:'Keyboard', cat:'A'}, {text:'Microsoft Word', cat:'B'},
+  {text:'Motherboard', cat:'A'}, {text:'Spotify', cat:'B'}, {text:'RAM memory', cat:'A'},
+  {text:'Operating system', cat:'B'}, {text:'Printer', cat:'A'}, {text:'Google Chrome', cat:'B'},
+  {text:'Processor (CPU)', cat:'A'}, {text:'Excel', cat:'B'}, {text:'Monitor', cat:'A'},
+  {text:'An antivirus program', cat:'B'}, {text:'Hard drive', cat:'A'}, {text:'WhatsApp', cat:'B'}
+];
+const IO_ITEMS = [
+  {text:'Keyboard', cat:'A', icon:'⌨️'}, {text:'Mouse', cat:'A', icon:'🖱️'}, {text:'Microphone', cat:'A', icon:'🎤'},
+  {text:'Scanner', cat:'A', icon:'📠'}, {text:'Joystick', cat:'A', icon:'🕹️'}, {text:'Webcam', cat:'A', icon:'📷'},
+  {text:'Monitor', cat:'B', icon:'🖥️'}, {text:'Printer', cat:'B', icon:'🖨️'}, {text:'Speakers', cat:'B', icon:'🔊'},
+  {text:'Headphones', cat:'B', icon:'🎧'}, {text:'Projector', cat:'B', icon:'📽️'}, {text:'Plotter', cat:'B', icon:'📐'}
+];
+
+const classifyHW = makeClassifyGame('area-classifyHW', HW_SW_ITEMS, {label:'Hardware'}, {label:'Software'}, 'classifyHW');
+const classifyIO = makeClassifyGame('area-classifyIO', IO_ITEMS, {label:'Input'}, {label:'Output'}, 'classifyIO');
+
+/* ============ 04 BUILD YOUR PC ============ */
+const buildGame = (function(){
+  const PARTS = [
+    {id:'mother', name:'Motherboard', desc:'Connects all the other computer components to each other.'},
+    {id:'cpu', name:'CPU (processor)', desc:'Executes instructions and does the calculations. It\'s the "brain" of the machine.'},
+    {id:'ram', name:'RAM memory', desc:'Temporarily stores whatever is being used right now. It clears when the computer turns off.'},
+    {id:'storage', name:'Storage (disk)', desc:'Stores files and programs permanently, even after the computer turns off.'}
+  ];
+  const slotsEl = document.getElementById('build-slots');
+  const partsEl = document.getElementById('build-parts');
+  const descEl = document.getElementById('build-desc');
+  let placed = {};
+  let selected = null;
+  let order = [];
+
+  function start(){
+    placed = {};
+    selected = null;
+    order = shuffle(PARTS);
+    descEl.textContent = 'Pick a component to see what it does.';
+    renderSlots();
+    renderParts();
+  }
+  function renderSlots(){
+    slotsEl.innerHTML = '';
+    PARTS.forEach(p=>{
+      const div = document.createElement('div');
+      div.className = 'slot';
+      div.dataset.id = p.id;
+      div.innerHTML = placed[p.id]
+        ? `<span class="slot-label mono">SLOT</span><span class="slot-filled">${placed[p.id]}</span>`
+        : `<span class="slot-label mono">EMPTY SLOT</span>`;
+      div.addEventListener('click', ()=> trySlot(p.id, div));
+      slotsEl.appendChild(div);
+    });
+  }
+  function renderParts(){
+    partsEl.innerHTML = '';
+    order.forEach(p=>{
+      const alreadyPlaced = Object.keys(placed).some(k => placed[k] === p.name);
+      const btn = document.createElement('button');
+      btn.className = 'part-btn';
+      btn.textContent = p.name;
+      btn.disabled = alreadyPlaced;
+      if(selected === p.id) btn.classList.add('selected');
+      btn.addEventListener('click', ()=>{
+        selected = p.id;
+        descEl.textContent = p.desc;
+        renderParts();
+      });
+      partsEl.appendChild(btn);
+    });
+  }
+  function trySlot(slotId, slotDiv){
+    if(!selected) return;
+    const part = PARTS.find(p=>p.id===selected);
+    if(selected === slotId){
+      placed[slotId] = part.name;
+      slotDiv.classList.remove('active');
+      selected = null;
+      renderSlots();
+      renderParts();
+      const allPlaced = PARTS.every(p=>placed[p.id]);
+      if(allPlaced){ descEl.textContent = 'Complete! You put the whole computer together.'; markComplete('build'); }
+    } else {
+      slotDiv.classList.add('flash-bad');
+      setTimeout(()=> slotDiv.classList.remove('flash-bad'), 500);
+    }
+  }
+  return { start };
+})();
+
+/* ============ 05 BINARY ============ */
+const binaryGame = (function(){
+  const area = document.getElementById('area-binary');
+  const PLACES = [16,8,4,2,1];
+  const ROUNDS = 6;
+  let round, target, bits, score;
+
+  function start(){
+    round = 0; score = 0;
+    next();
+  }
+  function next(){
+    if(round >= ROUNDS){ renderEnd(); return; }
+    target = Math.floor(Math.random()*31)+1;
+    bits = [0,0,0,0,0];
+    render();
+  }
+  function render(){
+    area.innerHTML = `
+      <div class="progress-line mono"><span>ROUND ${round+1} / ${ROUNDS}</span><span>SCORE: ${score}</span></div>
+      <div class="target-num">${target}</div>
+      <div class="target-label mono">FORM THIS NUMBER IN BINARY</div>
+      <div class="bit-row" id="bit-row"></div>
+      <button class="btn btn-block" id="bin-check">Check</button>
+    `;
+    renderBits();
+    document.getElementById('bin-check').addEventListener('click', check);
+  }
+  function renderBits(){
+    const row = document.getElementById('bit-row');
+    row.innerHTML = '';
+    PLACES.forEach((place, i)=>{
+      const div = document.createElement('div');
+      div.className = 'bit' + (bits[i] ? ' on' : '');
+      div.innerHTML = `
+        <button class="bit-toggle">
+          <span class="place">${place}</span>
+          <span class="value">${bits[i]}</span>
+        </button>
+      `;
+      div.querySelector('button').addEventListener('click', ()=>{
+        bits[i] = bits[i] ? 0 : 1;
+        renderBits();
+      });
+      row.appendChild(div);
+    });
+  }
+  function check(){
+    const value = bits.reduce((sum, b, i)=> sum + b*PLACES[i], 0);
+    const correct = value === target;
+    area.classList.remove('flash-good','flash-bad');
+    void area.offsetWidth;
+    area.classList.add(correct ? 'flash-good' : 'flash-bad');
+    if(correct) score++;
+    round++;
+    setTimeout(next, 700);
+  }
+  function renderEnd(){
+    markComplete('binary');
+    area.innerHTML = `
+      <div class="end-screen">
+        <div class="end-score mono">${score} / ${ROUNDS}</div>
+        <div class="end-sub">NUMBERS CORRECTLY DECODED</div>
+        <button class="btn btn-block" id="bin-retry">Play again</button>
+      </div>
+    `;
+    document.getElementById('bin-retry').addEventListener('click', start);
+  }
+  return { start };
+})();
+
+/* ============ 06 MEMORY ============ */
+const memoryGame = (function(){
+  const PAIRS = [
+    {id:'sd', a:'SD card', b:'Used in cameras and phones'},
+    {id:'hdd', a:'Hard disk drive (HDD)', b:'Stores everything inside the PC'},
+    {id:'usb', a:'USB flash drive', b:'For carrying files anywhere'},
+    {id:'cloud', a:'The cloud', b:'Stores files over the internet'},
+    {id:'ssd', a:'Solid state drive (SSD)', b:'Like an HDD but much faster'}
+  ];
+  const area = document.getElementById('area-memory');
+  let cards, revealed, matched, moves;
+
+  function start(){
+    const deck = [];
+    PAIRS.forEach(p=>{
+      deck.push({pairId:p.id, text:p.a, key:'a'});
+      deck.push({pairId:p.id, text:p.b, key:'b'});
+    });
+    cards = shuffle(deck).map((c,i)=>({...c, index:i}));
+    revealed = [];
+    matched = [];
+    moves = 0;
+    render();
+  }
+  function render(){
+    area.innerHTML = `
+      <div class="progress-line mono"><span>PAIRS: ${matched.length/2 | 0} / ${PAIRS.length}</span><span>MOVES: ${moves}</span></div>
+      <div class="mem-grid" id="mem-grid"></div>
+    `;
+    const grid = document.getElementById('mem-grid');
+    cards.forEach(c=>{
+      const isRevealed = revealed.includes(c.index) || matched.includes(c.index);
+      const div = document.createElement('div');
+      div.className = 'mem-card ' + (isRevealed ? 'revealed' : 'face-down') + (matched.includes(c.index) ? ' matched' : '');
+      div.textContent = isRevealed ? c.text : '?';
+      div.addEventListener('click', ()=> flip(c.index));
+      grid.appendChild(div);
+    });
+    if(matched.length === cards.length){
+      setTimeout(renderEnd, 500);
+    }
+  }
+  function flip(index){
+    if(revealed.includes(index) || matched.includes(index) || revealed.length>=2) return;
+    revealed.push(index);
+    render();
+    if(revealed.length === 2){
+      moves++;
+      const [i1, i2] = revealed;
+      const c1 = cards[i1], c2 = cards[i2];
+      if(c1.pairId === c2.pairId && c1.key !== c2.key){
+        setTimeout(()=>{ matched.push(i1, i2); revealed = []; render(); }, 500);
+      } else {
+        setTimeout(()=>{ revealed = []; render(); }, 900);
+      }
+    }
+  }
+  function renderEnd(){
+    markComplete('memory');
+    area.innerHTML = `
+      <div class="end-screen">
+        <div class="end-score mono">${moves}</div>
+        <div class="end-sub">TOTAL MOVES</div>
+        <button class="btn btn-block" id="mem-retry">Play again</button>
+      </div>
+    `;
+    document.getElementById('mem-retry').addEventListener('click', start);
+  }
+  return { start };
+})();
+
+/* ============ 07 QUIZ TRUE/FALSE ============ */
+const quizGame = (function(){
+  const STATEMENTS = [
+    {text:'The operating system is a type of hardware.', answer:false, explain:"It's software: a program that manages the computer."},
+    {text:'Windows, Linux and macOS are operating systems.', answer:true, explain:"All three do that job, even though they're very different from each other."},
+    {text:'Open-source software lets you see and modify its source code.', answer:true, explain:'That\'s exactly the core idea behind "open source."'},
+    {text:'A program is the same thing as the operating system.', answer:false, explain:'The operating system is the foundation; programs run on top of it.'},
+    {text:'The CPU is a hardware component.', answer:true, explain:"It's the physical processor that executes instructions."},
+    {text:'All open-source software is free of charge.', answer:false, explain:'"Free" here is about being able to see and modify the code, not always about price.'},
+    {text:"The operating system lets programs use the computer's hardware.", answer:true, explain:"It's the go-between for programs and the physical components."},
+    {text:'An SD card is a type of software.', answer:false, explain:"It's hardware: a physical storage device."}
+  ];
+  const area = document.getElementById('area-quiz');
+  const TIME_LIMIT = 8000;
+  let queue, idx, score, timer, timeLeft;
+
+  function start(){
+    queue = shuffle(STATEMENTS);
+    idx = 0; score = 0;
+    next();
+  }
+  function next(){
+    clearInterval(timer);
+    if(idx >= queue.length){ renderEnd(); return; }
+    timeLeft = TIME_LIMIT;
+    render(queue[idx]);
+    timer = setInterval(()=>{
+      timeLeft -= 100;
+      updateBar();
+      if(timeLeft <= 0){ clearInterval(timer); answer(null); }
+    }, 100);
+  }
+  function render(item){
+    area.innerHTML = `
+      <div class="progress-line mono"><span>${idx+1} / ${queue.length}</span><span>SCORE: ${score}</span></div>
+      <div class="timebar-outer"><div class="timebar-inner" id="quiz-bar" style="width:100%"></div></div>
+      <div class="big-word" style="font-size:19px;">${item.text}</div>
+      <div class="two-btn-row">
+        <button class="btn" data-v="true">True</button>
+        <button class="btn" data-v="false">False</button>
+      </div>
+      <div class="quiz-feedback" id="quiz-feedback"></div>
+    `;
+    area.querySelectorAll('button[data-v]').forEach(b=>{
+      b.addEventListener('click', ()=> answer(b.dataset.v === 'true'));
+    });
+  }
+  function updateBar(){
+    const bar = document.getElementById('quiz-bar');
+    if(bar) bar.style.width = Math.max(0, (timeLeft/TIME_LIMIT*100)) + '%';
+  }
+  function answer(chosen){
+    clearInterval(timer);
+    const item = queue[idx];
+    const correct = chosen === item.answer;
+    if(correct) score++;
+    area.classList.remove('flash-good','flash-bad');
+    void area.offsetWidth;
+    area.classList.add(correct ? 'flash-good' : 'flash-bad');
+    const fb = document.getElementById('quiz-feedback');
+    if(fb) fb.textContent = (correct ? '✓ Correct. ' : '✕ Incorrect. ') + item.explain;
+    idx++;
+    setTimeout(next, 1600);
+  }
+  function renderEnd(){
+    markComplete('quiz');
+    area.innerHTML = `
+      <div class="end-screen">
+        <div class="end-score mono">${score} / ${queue.length}</div>
+        <div class="end-sub">CORRECT ANSWERS</div>
+        <button class="btn btn-block" id="quiz-retry">Play again</button>
+      </div>
+    `;
+    document.getElementById('quiz-retry').addEventListener('click', start);
+  }
+  return { start };
+})();
+</script>
+
+</body>
+</html>
